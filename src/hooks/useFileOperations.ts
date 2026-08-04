@@ -54,12 +54,13 @@ export function useFileOperations(
       const { libraryActivePath, setLibrary } = useLibraryStore.getState();
       const selectedImage = photoEditorImage();
       const { activeView } = useUIStore.getState(); // <-- Check active view
+      const pathsToDeleteSet = new Set(pathsToDelete);
 
       // Determine the active path based on the current view
       const activePath = selectedImage && activeView === 'editor' ? selectedImage.path : libraryActivePath;
       let nextImagePath: string | null = null;
       // Deleting an image also deletes its virtual copies.
-      const isDeleted = (path: string) => pathsToDelete.includes(path) || pathsToDelete.includes(path.split('?vc=')[0]);
+      const isDeleted = (path: string) => pathsToDeleteSet.has(path) || pathsToDeleteSet.has(path.split('?vc=')[0]);
       const isNextCandidate = (path: string) => !isDeleted(path) && (activeView !== 'editor' || canOpenInEditor(path));
 
       if (activePath) {

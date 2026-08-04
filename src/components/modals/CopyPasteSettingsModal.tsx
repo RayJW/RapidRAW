@@ -32,6 +32,7 @@ export default function CopyPasteSettingsModal({ isOpen, onClose, onSave, settin
   useModalGate(isOpen, onClose);
   const [show, setShow] = useState(false);
   const [localSettings, setLocalSettings] = useState<CopyPasteSettings>(settings || DEFAULT_SETTINGS);
+  const includedAdjustmentsSet = useMemo(() => new Set(localSettings.includedAdjustments), [localSettings.includedAdjustments]);
   const pasteModeOptions = useMemo(
     () => [
       { id: PasteMode.Merge, label: t('modals.copyPaste.modeMerge'), tooltip: t('modals.copyPaste.descMerge') },
@@ -149,7 +150,7 @@ export default function CopyPasteSettingsModal({ isOpen, onClose, onSave, settin
                       {t(`editor.adjustments.sections.${section}`, { defaultValue: capitalize(section) })}
                     </Text>
                     {groups.map((group) => {
-                      const isFullyChecked = group.keys.every((key) => localSettings.includedAdjustments.includes(key));
+                      const isFullyChecked = group.keys.every((key) => includedAdjustmentsSet.has(key));
 
                       return (
                         <div key={group.label} className="mb-1.5 last:mb-0">

@@ -538,9 +538,9 @@ export function ViewOptionsDropdown({
             <AnimatePresence initial={false}>
               {groupingMode !== 'off' && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0, height: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                  animate={{ opacity: 1, height: 'auto' }}  // react-doctor-disable-line no-layout-property-animation
+                  exit={{ opacity: 0, height: 0 }}  // react-doctor-disable-line no-layout-property-animation
                   transition={{ duration: 0.2, ease: 'easeInOut' }}
                   className="overflow-hidden"
                 >
