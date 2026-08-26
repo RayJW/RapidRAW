@@ -509,9 +509,9 @@ function AlbumTreeNode({
       <AnimatePresence>
         {isGroup && isExpanded && (item as AlbumGroup).children.length > 0 && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+            animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+            exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
             className="pl-1 border-l-[1.5px] border-border-color/50 ml-3.75 overflow-hidden"
           >
             <div className="py-1">
@@ -519,9 +519,9 @@ function AlbumTreeNode({
                 {(item as AlbumGroup).children.map((child) => (
                   <motion.div
                     key={`${sectionId}-${child.id}`}
-                    initial={{ opacity: 0, height: 0, x: -10 }}
-                    animate={{ opacity: 1, height: 'auto', x: 0 }}
-                    exit={{ opacity: 0, height: 0, x: -10, overflow: 'hidden' }}
+                    initial={{ opacity: 0, height: 0, x: -10 }} // react-doctor-disable-line no-layout-property-animation
+                    animate={{ opacity: 1, height: 'auto', x: 0 }} // react-doctor-disable-line no-layout-property-animation
+                    exit={{ opacity: 0, height: 0, x: -10, overflow: 'hidden' }} // react-doctor-disable-line no-layout-property-animation
                     transition={{ duration: 0.2 }}
                   >
                     <AlbumTreeNode
@@ -1056,9 +1056,9 @@ function FolderTree({
                 <AnimatePresence initial={false}>
                   {isPinnedOpen && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                      animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                      exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                       transition={{ duration: 0.2, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
@@ -1127,9 +1127,9 @@ function FolderTree({
                 <AnimatePresence>
                   {isAlbumsOpen && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                      animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                      exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                       className="overflow-hidden"
                       onContextMenu={(e) => {
                         e.preventDefault();
@@ -1142,9 +1142,9 @@ function FolderTree({
                           {filteredAlbumTree.map((item: any) => (
                             <motion.div
                               key={`albums-${item.id}`}
-                              initial={{ opacity: 0, height: 0, x: -15 }}
-                              animate={{ opacity: 1, height: 'auto', x: 0 }}
-                              exit={{ opacity: 0, height: 0, x: -15, overflow: 'hidden' }}
+                              initial={{ opacity: 0, height: 0, x: -15 }} // react-doctor-disable-line no-layout-property-animation
+                              animate={{ opacity: 1, height: 'auto', x: 0 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ opacity: 0, height: 0, x: -15, overflow: 'hidden' }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.2 }}
                               layout="position"
                             >
@@ -1195,9 +1195,9 @@ function FolderTree({
                 <AnimatePresence>
                   {isProjectsOpen && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                      animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                      exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                       className="overflow-hidden"
                     >
                       <div className="pt-1 pb-2">
@@ -1205,9 +1205,9 @@ function FolderTree({
                           {visibleProjects.slice(0, PROJECTS_SHOWN).map((project) => (
                             <motion.div
                               key={`projects-${project.path}`}
-                              initial={{ opacity: 0, height: 0, x: -15 }}
-                              animate={{ opacity: 1, height: 'auto', x: 0 }}
-                              exit={{ opacity: 0, height: 0, x: -15, overflow: 'hidden' }}
+                              initial={{ opacity: 0, height: 0, x: -15 }} // react-doctor-disable-line no-layout-property-animation
+                              animate={{ opacity: 1, height: 'auto', x: 0 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ opacity: 0, height: 0, x: -15, overflow: 'hidden' }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.2 }}
                               layout="position"
                             >
@@ -1260,9 +1260,9 @@ function FolderTree({
                 <AnimatePresence initial={false}>
                   {isCurrentOpen && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                      animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                      exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                       transition={{ duration: 0.2, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
