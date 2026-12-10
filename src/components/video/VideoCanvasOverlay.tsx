@@ -324,7 +324,8 @@ export default function VideoCanvasOverlay({
 
   const unit = imageWidth / settings.width;
   const zoom = Math.max(transformScale, 1e-3);
-  const selectable = boxes.filter((box) => box.trackIndex > 0 || selection.includes(box.item.id));
+  const selectionSet = new Set(selection);
+  const selectable = boxes.filter((box) => box.trackIndex > 0 || selectionSet.has(box.item.id));
 
   const begin = (event: ReactPointerEvent, box: Box, mode: DragMode) => {
     if (event.button !== 0) return;
@@ -497,7 +498,7 @@ export default function VideoCanvasOverlay({
                 onBegin={(event) => {
                   pinMerge.current = `canvas-pin:${box.item.id}:${event.timeStamp}`;
                   setPicked(box.item.id);
-                  if (!selection.includes(box.item.id)) {
+                  if (!selectionSet.has(box.item.id)) {
                     selectItems([box.item.id], false);
                     useUIStore.getState().setPanel(Panel.Inspector);
                   }

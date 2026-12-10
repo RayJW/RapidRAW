@@ -715,7 +715,8 @@ export function formatShortcut(combo: string[], osPlatform: string): string {
   if (osPlatform !== 'macos') return combo.map((key) => formatKeyCode(key, osPlatform)).join('+');
   const key = combo[combo.length - 1];
   const commandDelete = key === 'Delete' && !combo.includes('ctrl');
-  const modifiers = MAC_MODIFIERS.filter(([name]) => combo.includes(name) || (commandDelete && name === 'ctrl'))
+  const comboSet = new Set(combo);
+  const modifiers = MAC_MODIFIERS.filter(([name]) => comboSet.has(name) || (commandDelete && name === 'ctrl'))
     .map(([, symbol]) => symbol)
     .join('');
   return modifiers + (commandDelete ? '⌫' : (MAC_KEYS[key] ?? formatKeyCode(key, osPlatform)));

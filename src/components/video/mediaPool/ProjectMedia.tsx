@@ -388,7 +388,8 @@ export default function ProjectMedia({ query, onImport }: ProjectMediaProps) {
     (ids: Array<string>): Array<Option> => {
       const current = getVideo().project;
       if (!current) return [];
-      const moving = current.media.filter((entry) => ids.includes(entry.id));
+      const idSet = new Set(ids);
+      const moving = current.media.filter((entry) => idSet.has(entry.id));
       const homes = new Set(moving.map((entry) => binOfMedia(current, entry)));
       const home = homes.size === 1 ? [...homes][0] : undefined;
       const move = (bin: string | null) => editBins((next) => moveMediaToBin(next, ids, bin));

@@ -156,11 +156,10 @@ const nudge = (frames: number) =>
 
 const selectClipAtPlayhead = () => {
   const { selection } = getVideo();
+  const selected = new Set(selection);
   const stack = itemsAtPlayhead();
-  const current = stack.findIndex((item) => selection.includes(item.id));
-  const next = [...stack.slice(current + 1), ...stack.slice(0, current + 1)].find(
-    (item) => !selection.includes(item.id),
-  );
+  const current = stack.findIndex((item) => selected.has(item.id));
+  const next = [...stack.slice(current + 1), ...stack.slice(0, current + 1)].find((item) => !selected.has(item.id));
   if (next) selectItems([next.id], false);
 };
 

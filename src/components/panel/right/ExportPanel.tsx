@@ -321,10 +321,11 @@ export default function ExportPanel({
       : null;
   }, [isVideoProject, videoPaths, selectionPaths, videoChoice]);
 
-  const pathsToExport = useMemo(
-    () => (videoTarget ? [] : selectionPaths.filter((path) => !videoPaths.includes(path))),
-    [videoTarget, selectionPaths, videoPaths],
-  );
+  const pathsToExport = useMemo(() => {
+    if (videoTarget) return [];
+    const videoPathSet = new Set(videoPaths);
+    return selectionPaths.filter((path) => !videoPathSet.has(path));
+  }, [videoTarget, selectionPaths, videoPaths]);
 
   const numImages = pathsToExport.length;
 
@@ -997,9 +998,9 @@ export default function ExportPanel({
                 <AnimatePresence initial={false}>
                   {isAdvancedExpanded && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-                      animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-                      exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                      initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                      animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                      exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                       transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
                       className="overflow-hidden"
                     >

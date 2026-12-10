@@ -174,7 +174,7 @@ interface MaskOverlayProps {
   onMaskMouseEnter(): void;
   onMaskMouseLeave(): void;
   onPreviewUpdate?(id: string, subMask: Partial<SubMask>): void;
-  onSelect(): void;
+  onSelect(id: string): void;
   onUpdate(id: string, subMask: Partial<SubMask>): void;
   scale: number;
   subMask: SubMask;
@@ -601,7 +601,7 @@ const MaskOverlay = memo(
       onMaskInteractionEnd();
     }, [onMaskInteractionEnd]);
 
-    const handleSelect = isToolActive ? undefined : onSelect;
+    const handleSelect = isToolActive ? undefined : () => onSelect(subMask.id);
 
     useEffect(() => {
       if (isSelected && trRef.current && shapeRef.current) {
@@ -2111,6 +2111,17 @@ const ImageCanvas = memo(
             )
           : null,
       [sortedSubMasks, maskTrackWarp, isMasking],
+    );
+
+    const renderSubMasks = useMemo(
+      () =>
+        sortedSubMasks.map((subMask: SubMask) => {
+          const activeId = isMasking ? activeMaskId : activeAiSubMaskId;
+          return subMask.id === activeId && localInitialDrawParams
+            ? { ...subMask, parameters: localInitialDrawParams }
+            : (warpedSubMasks?.get(subMask.id) ?? subMask);
+        }),
+      [sortedSubMasks, warpedSubMasks, isMasking, activeMaskId, activeAiSubMaskId, localInitialDrawParams],
     );
 
     const directPatchMarkers = useMemo(() => {
@@ -3729,6 +3740,22 @@ const ImageCanvas = memo(
       setEditor({ isSliderDragging: false });
     }, [setIsMaskTouchInteracting, setEditor]);
 
+    const handleMaskHoverEnter = useCallback(() => {
+      if (!isToolActive) setIsMaskHovered(true);
+    }, [isToolActive, setIsMaskHovered]);
+
+    const handleMaskHoverLeave = useCallback(() => {
+      if (!isToolActive) setIsMaskHovered(false);
+    }, [isToolActive, setIsMaskHovered]);
+
+    const handleSubMaskSelect = useCallback(
+      (id: string) => {
+        if (isMasking) onSelectMask(id);
+        else onSelectAiSubMask(id);
+      },
+      [isMasking, onSelectMask, onSelectAiSubMask],
+    );
+
     const toOverlayPoint = useCallback(
       (point: Coord) => ({
         x: (point.x - cropX) * imageRenderSize.scale + imageRenderSize.offsetX,
@@ -3953,12 +3980,8 @@ const ImageCanvas = memo(
                             />
                             {(isMasking || isAiEditing) &&
                               activeContainer &&
-                              sortedSubMasks.map((subMask: SubMask) => {
+                              renderSubMasks.map((renderSubMask: SubMask) => {
                                 const activeId = isMasking ? activeMaskId : activeAiSubMaskId;
-                                const renderSubMask =
-                                  subMask.id === activeId && localInitialDrawParams
-                                    ? { ...subMask, parameters: localInitialDrawParams }
-                                    : (warpedSubMasks?.get(subMask.id) ?? subMask);
 
                                 const isDirectPatch =
                                   renderSubMask.type === Mask.Clone ||
@@ -3991,12 +4014,10 @@ const ImageCanvas = memo(
                                     key={renderSubMask.id}
                                     onMaskInteractionEnd={handleMaskInteractionEnd}
                                     onMaskInteractionStart={handleMaskInteractionStart}
-                                    onMaskMouseEnter={() => !isToolActive && setIsMaskHovered(true)}
-                                    onMaskMouseLeave={() => !isToolActive && setIsMaskHovered(false)}
+                                    onMaskMouseEnter={handleMaskHoverEnter}
+                                    onMaskMouseLeave={handleMaskHoverLeave}
                                     onPreviewUpdate={handlePreviewUpdate}
-                                    onSelect={() =>
-                                      isMasking ? onSelectMask(renderSubMask.id) : onSelectAiSubMask(renderSubMask.id)
-                                    }
+                                    onSelect={handleSubMaskSelect}
                                     onUpdate={updateSubMask}
                                     scale={imageRenderSize.scale}
                                     subMask={renderSubMask}

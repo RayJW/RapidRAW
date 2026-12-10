@@ -276,11 +276,12 @@ export const videoUnavailable = () => {
 
 export const ensureMedia = async (paths: Array<string>, retry = false) => {
   if (retry) {
+    const pathSet = new Set(paths);
     setVideo((state) => ({
-      offline: Object.fromEntries(Object.entries(state.offline).filter(([path]) => !paths.includes(path))),
+      offline: Object.fromEntries(Object.entries(state.offline).filter(([path]) => !pathSet.has(path))),
     }));
     const media = openProjectMedia(getVideo());
-    if (media?.some((entry) => entry.immich && paths.includes(entry.path))) await linkImmich(media, true);
+    if (media?.some((entry) => entry.immich && pathSet.has(entry.path))) await linkImmich(media, true);
   }
   await probeInto(
     [...new Set(paths)].filter((path) => !isSequencePath(path) && !getVideo().media[path] && !getVideo().offline[path]),

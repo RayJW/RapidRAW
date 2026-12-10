@@ -673,8 +673,9 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
       const deleteLabel = fileLabel(t, 'delete', finalSelection);
       const inLibrary = activeView === 'library';
       const keySelection = useLibraryStore.getState().multiSelectedPaths;
+      const keySelectionSet = new Set(keySelection);
       const keysActOnSelection =
-        keySelection.length === finalSelection.length && finalSelection.every((p) => keySelection.includes(p));
+        keySelection.length === finalSelection.length && finalSelection.every((p) => keySelectionSet.has(p));
       const openShortcut =
         inLibrary && useLibraryStore.getState().libraryActivePath === path ? ('open_image' as const) : undefined;
 
@@ -887,7 +888,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
           }
           return;
         }
-        const newTree = JSON.parse(JSON.stringify(albumTree));
+        const newTree = structuredClone(albumTree);
         const finalSelectionSet = new Set(finalSelection);
 
         const removeImages = (nodes: AlbumItem[]): boolean => {

@@ -216,6 +216,7 @@ function AdjustmentSectionsSubMenu() {
     [layout?.toolOrder],
   );
   const hiddenSections = layout?.hiddenSections ?? [];
+  const hiddenSectionSet = new Set(hiddenSections);
   const hiddenTools = getHiddenAdjustmentTools(layout);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
@@ -245,7 +246,7 @@ function AdjustmentSectionsSubMenu() {
     updateLayout({ hiddenSections: [], hiddenTools: DEFAULT_HIDDEN_ADJUSTMENT_TOOLS, sectionOrder: [], toolOrder: {} });
   };
 
-  const visibleCount = sections.order.filter((section) => !hiddenSections.includes(section)).length;
+  const visibleCount = sections.order.filter((section) => !hiddenSectionSet.has(section)).length;
   const isDefaultLayout =
     hiddenSections.length === 0 &&
     savedOrder.join() === Object.keys(ADJUSTMENT_SECTIONS).join() &&
@@ -268,7 +269,7 @@ function AdjustmentSectionsSubMenu() {
         values={sections.order}
       >
         {sections.order.map((section) => {
-          const isHidden = hiddenSections.includes(section);
+          const isHidden = hiddenSectionSet.has(section);
           return (
             <SectionRow
               isExpanded={expandedSection === section}

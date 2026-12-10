@@ -466,7 +466,7 @@ export default function AIPanel() {
   const [activeDragItem, setActiveDragItem] = useState<DragData | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [tempName, setTempName] = useState('');
-  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const pendingActionRef = useRef<(() => void) | null>(null);
   const [isSettingsPanelEverOpened, setIsSettingsPanelEverOpened] = useState(false);
   const hasPerformedInitialSelection = useRef(false);
   const [copiedPatch, setCopiedPatch] = useState<AiPatch | null>(null);
@@ -787,7 +787,7 @@ export default function AIPanel() {
   };
 
   const clonePatchData = (container: AiPatch, options: { invert?: boolean; rename?: boolean } = {}): AiPatch => {
-    const clonedContainer = JSON.parse(JSON.stringify(container));
+    const clonedContainer = structuredClone(container);
 
     clonedContainer.id = uuidv4();
     clonedContainer.invert = options.invert ? !clonedContainer.invert : clonedContainer.invert;
@@ -803,7 +803,7 @@ export default function AIPanel() {
   };
 
   const cloneSubMaskData = (subMask: SubMask, options: { invert?: boolean; rename?: boolean } = {}): SubMask => {
-    const clonedSubMask = JSON.parse(JSON.stringify(subMask));
+    const clonedSubMask = structuredClone(subMask);
 
     clonedSubMask.id = uuidv4();
     clonedSubMask.invert = options.invert ? !clonedSubMask.invert : clonedSubMask.invert;
@@ -813,11 +813,11 @@ export default function AIPanel() {
   };
 
   const copyPatchToClipboard = (container: AiPatch) => {
-    setCopiedPatch(JSON.parse(JSON.stringify(container)));
+    setCopiedPatch(structuredClone(container));
   };
 
   const copySubMaskToClipboard = (subMask: SubMask) => {
-    setCopiedSubMask(JSON.parse(JSON.stringify(subMask)));
+    setCopiedSubMask(structuredClone(subMask));
   };
 
   const insertPatchContainer = (container: AiPatch, insertIndex?: number) => {
@@ -993,7 +993,7 @@ export default function AIPanel() {
         }
       };
 
-      if ((adjustments.aiPatches || []).length > 0) setPendingAction(() => creationFn);
+      if ((adjustments.aiPatches || []).length > 0) pendingActionRef.current = creationFn;
       else creationFn();
       return;
     }
@@ -1041,7 +1041,7 @@ export default function AIPanel() {
 
       if (over?.id === 'ai-list-root' || !over || !targetContainerId) {
         setAdjustments((prev: Adjustments) => {
-          const newPatches = JSON.parse(JSON.stringify(prev.aiPatches));
+          const newPatches = structuredClone(prev.aiPatches);
           const sourceContainer = newPatches.find((p: AiPatch) => p.id === sourceContainerId);
           if (!sourceContainer) return prev;
           const subMaskIndex = sourceContainer.subMasks.findIndex((sm: SubMask) => sm.id === dragData.item!.id);
@@ -1226,9 +1226,9 @@ export default function AIPanel() {
                       initial={false}
                       mode="popLayout"
                       onExitComplete={() => {
-                        if (pendingAction) {
-                          pendingAction();
-                          setPendingAction(null);
+                        if (pendingActionRef.current) {
+                          pendingActionRef.current();
+                          pendingActionRef.current = null;
                         }
                       }}
                     >

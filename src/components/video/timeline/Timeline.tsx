@@ -1331,7 +1331,8 @@ export default function Timeline() {
             .map((caption) => caption.id)
         : [];
     const touched = [...(interaction.single ? hits : linkedIds(project, hits)), ...captionHits];
-    const next = [...interaction.base, ...touched.filter((id) => !interaction.base.includes(id))];
+    const baseSet = new Set(interaction.base);
+    const next = [...interaction.base, ...touched.filter((id) => !baseSet.has(id))];
     const current = useVideoStore.getState().selection;
     if (next.length !== current.length || next.some((id, index) => id !== current[index])) {
       setVideo({ selection: next });
@@ -1449,10 +1450,11 @@ export default function Timeline() {
     const own: MoveTarget = { kind, trackIndex: location.trackIndex, start };
     const row = hit && 'row' in hit ? hit.row : null;
     const tracks = kind === 'video' ? base.videoTracks : base.audioTracks;
+    const idSet = new Set(ids);
     const empties =
       !isMain &&
       location.trackIndex === tracks.length - 1 &&
-      (location.track.items as Array<TimelineItem>).every((other) => ids.includes(other.id));
+      (location.track.items as Array<TimelineItem>).every((other) => idSet.has(other.id));
     const target: MoveTarget | null =
       hit && 'newTrack' in hit && hit.newTrack === kind
         ? empties
@@ -1622,10 +1624,12 @@ export default function Timeline() {
       const { project: live, selection: current } = getVideo();
       const group = interaction.single || !live ? [interaction.id] : linkedIds(live, [interaction.id]);
       if (interaction.additive) {
+        const groupSet = new Set(group);
+        const currentSet = new Set(current);
         setVideo({
           selection: current.includes(interaction.id)
-            ? current.filter((id) => !group.includes(id))
-            : [...current, ...group.filter((id) => !current.includes(id))],
+            ? current.filter((id) => !groupSet.has(id))
+            : [...current, ...group.filter((id) => !currentSet.has(id))],
         });
       } else {
         selectItems([interaction.id], true, !interaction.single);
@@ -1980,6 +1984,8 @@ export default function Timeline() {
         ? [interaction.id]
         : [];
   const ghosts = new Set(drag && interaction?.kind === 'move' ? interaction.ids : (plan?.ghosts ?? []));
+  const selectionSet = new Set(selection);
+  const interactingSet = new Set(interacting);
   const snap = drag?.snap ?? plan?.snap ?? captionSnap;
   const trimming = drag && (interaction?.kind === 'trim' || interaction?.kind === 'roll') ? interaction : null;
   const rowOf = (item: TimelineItem) => view.rows.find((row) => row.track.items.some(({ id }) => id === item.id));
@@ -2208,10 +2214,10 @@ export default function Timeline() {
                     {row.track.items.map((item, index) => {
                       const span = spanFor(row, item, index);
                       const { left, width } = spanBox(span.start, span.end, pps);
-                      const isSelected = selection.includes(item.id);
+                      const isSelected = selectionSet.has(item.id);
                       const isGhost = ghosts.has(item.id);
                       const offscreen = left > scroll.end + margin || left + width < scroll.start - margin;
-                      if (offscreen && !isSelected && !isGhost && !interacting.includes(item.id)) return null;
+                      if (offscreen && !isSelected && !isGhost && !interactingSet.has(item.id)) return null;
                       const ref = 'media' in item ? mediaOf(shown, item.media) : null;
                       const covers = isMainRow(row) ? row.track.items : null;
                       return (
@@ -2256,7 +2262,7 @@ export default function Timeline() {
                             item={item}
                             overlap={overlap}
                             pps={pps}
-                            isSelected={selection.includes(item.id)}
+                            isSelected={selectionSet.has(item.id)}
                             isTarget={plan?.cut === item.id}
                             onSelect={selectTransition}
                             onResize={itemHandlers.resizeTransition}

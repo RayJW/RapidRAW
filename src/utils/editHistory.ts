@@ -180,6 +180,7 @@ const cropLabel = ({ crop, aspectRatio }: Adjustments) => {
 
 export function describeHistoryChange(before: Adjustments, after: Adjustments): string {
   const changedKeys = Object.keys(after).filter((key) => !isSameValue(before[key], after[key]));
+  const changedKeySet = new Set(changedKeys);
 
   const changes = changedKeys.flatMap((key): string[] => {
     switch (key) {
@@ -191,7 +192,7 @@ export function describeHistoryChange(before: Adjustments, after: Adjustments): 
         return aiPatchChanges(before.aiPatches, after.aiPatches);
       case 'crop':
       case 'aspectRatio':
-        return key === 'aspectRatio' && changedKeys.includes('crop') ? [] : [cropLabel(after)];
+        return key === 'aspectRatio' && changedKeySet.has('crop') ? [] : [cropLabel(after)];
       case 'curves':
       case 'pointCurves':
       case 'parametricCurve': {

@@ -126,14 +126,16 @@ export const recordLookEdit = (
   return keyInsertedPenPoints(stored, withChannels(edited, channels), time, tolerance);
 };
 
-export const keyTimes = (look: Adjustments, paths?: Array<string>): Array<Ticks> =>
-  [
+export const keyTimes = (look: Adjustments, paths?: Array<string>): Array<Ticks> => {
+  const wanted = paths && new Set(paths);
+  return [
     ...new Set(
       Object.entries(channelsOf(look))
-        .filter(([path]) => !paths || paths.includes(path))
+        .filter(([path]) => !wanted || wanted.has(path))
         .flatMap(([, keys]) => keys.map((key) => key.time)),
     ),
   ].sort((a, b) => a - b);
+};
 
 export const keyNear = (look: Adjustments, paths: Array<string>, time: Ticks, tolerance: Ticks) =>
   paths.some((path) => channelsOf(look)[path]?.some((key) => Math.abs(key.time - time) <= tolerance));

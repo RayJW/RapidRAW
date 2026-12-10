@@ -58,6 +58,7 @@ export default memo(function CaptionLane({
   const drag = useRef<Drag | null>(null);
   const minimum = minItemDuration(fps);
   const items = draft ?? captions?.items ?? [];
+  const selectionSet = new Set(selection);
 
   const dragged = (current: Drag, clientX: number) => {
     const source = captions?.items ?? [];
@@ -65,6 +66,7 @@ export default memo(function CaptionLane({
     const { project } = getVideo();
     if (!caption || !project) return { items: source, snap: null };
     const targets = snapTargets(project, current.ids);
+    const targetSet = new Set(targets);
     const snap = (time: Ticks) => nearest(snapTicks(Math.max(0, time), fps), targets, snapTolerance(pps));
     const end = caption.start + caption.duration;
     let next: Array<Caption>;
@@ -89,9 +91,9 @@ export default memo(function CaptionLane({
       next = source.map((item) => (item.id === current.id ? edited : item));
       edges = [current.mode === 'start' ? edited.start : edited.start + edited.duration];
     }
-    const aligned = (time: Ticks) => targets.includes(time) && time;
+    const aligned = (time: Ticks) => targetSet.has(time) && time;
     alignHaptic(current, ...edges.map(aligned));
-    return { items: next, snap: edges.find((time) => targets.includes(time)) ?? null };
+    return { items: next, snap: edges.find((time) => targetSet.has(time)) ?? null };
   };
 
   const finish = () => {
@@ -156,7 +158,7 @@ export default memo(function CaptionLane({
     >
       {items.map((caption) => {
         const box = spanBox(caption.start, caption.start + caption.duration, pps);
-        const isSelected = selection.includes(caption.id);
+        const isSelected = selectionSet.has(caption.id);
         return (
           <div
             key={caption.id}

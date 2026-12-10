@@ -144,8 +144,9 @@ export const chosenAttach = (
   ...candidates: Array<TrackAttach | null | undefined>
 ): TrackAttach => {
   const options = surface ? choices.surface : choices.object;
+  const optionSet = new Set(options);
   return (
-    candidates.find((candidate): candidate is TrackAttach => !!candidate && options.includes(candidate)) ??
+    candidates.find((candidate): candidate is TrackAttach => !!candidate && optionSet.has(candidate)) ??
     (surface ? choices.defaults.surface : choices.defaults.object)
   );
 };

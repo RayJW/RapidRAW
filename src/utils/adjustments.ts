@@ -1391,15 +1391,19 @@ export const omitTonalAdjustments = (adjustments: Adjustments): Adjustments => {
 };
 
 const reconcileOrder = (defaultOrder: string[], order: string[] = []): string[] => {
-  const savedOrder = order.filter((id, index) => defaultOrder.includes(id) && order.indexOf(id) === index);
-  return [...savedOrder, ...defaultOrder.filter((id) => !savedOrder.includes(id))];
+  const defaultIds = new Set(defaultOrder);
+  const savedOrder = [...new Set(order)].filter((id) => defaultIds.has(id));
+  const savedIds = new Set(savedOrder);
+  return [...savedOrder, ...defaultOrder.filter((id) => !savedIds.has(id))];
 };
 
 export const getAdjustmentSectionOrder = (order?: string[]): string[] =>
   reconcileOrder(Object.keys(ADJUSTMENT_SECTIONS), order);
 
-export const getVisibleAdjustmentSections = (layout?: AdjustmentLayout): string[] =>
-  getAdjustmentSectionOrder(layout?.sectionOrder).filter((section) => !layout?.hiddenSections?.includes(section));
+export const getVisibleAdjustmentSections = (layout?: AdjustmentLayout): string[] => {
+  const hidden = new Set(layout?.hiddenSections);
+  return getAdjustmentSectionOrder(layout?.sectionOrder).filter((section) => !hidden.has(section));
+};
 
 export const DEFAULT_HIDDEN_ADJUSTMENT_TOOLS = ['chromaticAberration', 'colorCalibration'];
 

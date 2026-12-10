@@ -103,9 +103,9 @@ const getActivePanelArea = () =>
   document.querySelector(`[data-panel="${useUIStore.getState().activePanel}"]`) ?? document;
 
 const getSpeedEditElements = (scope: ParentNode = document) => {
-  const ids = useSettingsStore.getState().appSettings?.speedEditAdjustments ?? DEFAULT_SPEED_EDIT_ADJUSTMENTS;
+  const ids = new Set(useSettingsStore.getState().appSettings?.speedEditAdjustments ?? DEFAULT_SPEED_EDIT_ADJUSTMENTS);
   return [...scope.querySelectorAll<HTMLElement>('[data-speed-edit-id]')]
-    .filter((element) => ids.includes(element.dataset.speedEditId!) && element.offsetParent !== null)
+    .filter((element) => ids.has(element.dataset.speedEditId!) && element.offsetParent !== null)
     .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 };
 

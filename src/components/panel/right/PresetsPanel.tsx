@@ -385,9 +385,9 @@ function PresetItemDisplay({
       <AnimatePresence initial={false}>
         {isActive && onIntensityChange && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-            animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-            exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+            initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+            animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+            exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             className="w-full cursor-auto overflow-hidden"
             onClick={(e: any) => e.stopPropagation()}
@@ -569,10 +569,10 @@ function DroppableFolderItem({ folder, onContextMenu, children, onToggle, isExpa
       <AnimatePresence>
         {isExpanded && hasChildren && (
           <motion.div
-            animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
+            animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
             className="ml-4 pl-2 border-l-[1.5px] border-border-color/50 space-y-2 overflow-hidden pt-2"
-            exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-            initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+            exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+            initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
           >
             {children}
           </motion.div>
@@ -638,12 +638,12 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
   const [renameFolderState, setRenameFolderState] = useState<FolderState>({ isOpen: false, folder: null });
   const [expandedFolders, setExpandedFolders] = useState(new Set<string>());
   const [activeItem, setActiveItem] = useState<any>(null);
-  const [folderPreviewsGenerated, setFolderPreviewsGenerated] = useState<Set<string>>(new Set());
+  const folderPreviewsGeneratedRef = useRef<Set<string>>(new Set());
   const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
 
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [presetIntensity, setPresetIntensity] = useState<number>(100);
-  const [baseAdjustments, setBaseAdjustments] = useState<Adjustments | null>(null);
+  const baseAdjustmentsRef = useRef<Adjustments | null>(null);
 
   const previewsRef = useRef(previews);
   previewsRef.current = previews;
@@ -832,7 +832,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
         newSet.delete(folderId);
       } else {
         newSet.add(folderId);
-        if (!folderPreviewsGenerated.has(folderId)) {
+        if (!folderPreviewsGeneratedRef.current.has(folderId)) {
           generateFolderPreviews(folderId);
         }
       }
@@ -895,7 +895,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
       if (presetsToGenerate.length > 0) {
         enqueuePreviews(presetsToGenerate, folderId);
       }
-      setFolderPreviewsGenerated((prev: Set<string>) => new Set(prev).add(folderId));
+      folderPreviewsGeneratedRef.current.add(folderId);
     },
     [selectedImage?.isReady, presets, enqueuePreviews],
   );
@@ -927,11 +927,11 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
       previewQueue.current = [];
 
       setPreviews({});
-      setFolderPreviewsGenerated(new Set<string>());
+      folderPreviewsGeneratedRef.current = new Set<string>();
 
       if (previewKey !== targetKeyRef.current || !selectedImage?.isReady) {
         setActivePresetId(null);
-        setBaseAdjustments(null);
+        baseAdjustmentsRef.current = null;
         targetKeyRef.current = previewKey;
       }
 
@@ -994,14 +994,14 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
 
     if (activePresetId === preset.id) {
       setActivePresetId(null);
-      if (baseAdjustments) {
-        setAdjustments(baseAdjustments);
+      if (baseAdjustmentsRef.current) {
+        setAdjustments(baseAdjustmentsRef.current);
       }
-      setBaseAdjustments(null);
+      baseAdjustmentsRef.current = null;
       return;
     }
 
-    setBaseAdjustments(adjustments);
+    baseAdjustmentsRef.current = adjustments;
     setActivePresetId(preset.id);
     setPresetIntensity(100);
 
@@ -1097,11 +1097,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
           newSet.delete(id);
           return newSet;
         });
-        setFolderPreviewsGenerated((prev: Set<string>) => {
-          const newSet = new Set(prev);
-          newSet.delete(id);
-          return newSet;
-        });
+        folderPreviewsGeneratedRef.current.delete(id);
       }
     }, 300);
   };
@@ -1140,7 +1136,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
       if (activeParentId !== targetFolderId) {
         movePreset(activeId, targetFolderId);
         setExpandedFolders((prev: Set<string>) => new Set(prev).add(targetFolderId));
-        if (!folderPreviewsGenerated.has(targetFolderId)) {
+        if (!folderPreviewsGeneratedRef.current.has(targetFolderId)) {
           generateFolderPreviews(targetFolderId);
         }
       } else {
@@ -1186,7 +1182,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
 
       const { failures } = await importPresetsFromFiles(paths);
 
-      setFolderPreviewsGenerated(new Set<string>());
+      folderPreviewsGeneratedRef.current = new Set<string>();
       setPreviews({});
 
       failures.forEach((failure: PresetImportFailure) => {

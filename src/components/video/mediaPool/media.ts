@@ -46,10 +46,11 @@ export const revealInTimeline = (ids: Array<string>) => {
   const { project, playhead, selection } = getVideo();
   if (!project) return;
   const uses = timelineUses(project, ids);
-  const current = uses.findLastIndex((item) => selection.includes(item.id));
+  const selected = new Set(selection);
+  const current = uses.findLastIndex((item) => selected.has(item.id));
   const ahead = uses.findIndex((item) => item.start >= playhead);
   const from = current >= 0 ? current + 1 : Math.max(ahead, 0);
-  const next = [...uses.slice(from), ...uses.slice(0, from)].find((item) => !selection.includes(item.id)) ?? uses[0];
+  const next = [...uses.slice(from), ...uses.slice(0, from)].find((item) => !selected.has(item.id)) ?? uses[0];
   if (!next) return;
   leavePool();
   selectItems([next.id]);
@@ -192,11 +193,10 @@ export const useMissingMedia = (paths: Array<string>) => {
     const known = getVideo().media;
     const todo = key.split('\n').filter((path) => path && !known[path] && !probed.has(path));
     if (todo.length === 0) return;
+    const todoSet = new Set(todo);
     todo.forEach((path) => probed.add(path));
     setPending((prev) => new Set([...prev, ...todo]));
-    void ensureMedia(todo).finally(() =>
-      setPending((prev) => new Set([...prev].filter((path) => !todo.includes(path)))),
-    );
+    void ensureMedia(todo).finally(() => setPending((prev) => new Set([...prev].filter((path) => !todoSet.has(path)))));
   }, [key]);
 
   return useCallback(

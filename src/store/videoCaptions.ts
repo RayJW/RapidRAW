@@ -85,8 +85,9 @@ export const pickCaption = (caption: Caption, pick: CaptionPick) => {
 
 export const selectedCaptionIds = () => {
   const { selection } = getVideo();
+  const selectionSet = new Set(selection);
   return captionItems()
-    .filter((caption) => selection.includes(caption.id))
+    .filter((caption) => selectionSet.has(caption.id))
     .map((caption) => caption.id);
 };
 
@@ -94,7 +95,8 @@ export const selectAllCaptions = () => setVideo({ selection: captionItems().map(
 
 export const deleteCaptions = (ids: Array<string>) => {
   if (ids.length === 0) return;
-  editCaptionItems((items) => items.filter((caption) => !ids.includes(caption.id)));
+  const idSet = new Set(ids);
+  editCaptionItems((items) => items.filter((caption) => !idSet.has(caption.id)));
 };
 
 export const mergeSelectedCaptions = (ids: Array<string>) => {

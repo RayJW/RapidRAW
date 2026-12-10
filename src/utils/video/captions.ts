@@ -549,7 +549,8 @@ export const mergeCaptions = (items: Array<Caption>, ids: Array<string>): Array<
 
 export const canMergeCaptions = (items: Array<Caption>, ids: Array<string>) => {
   const sorted = sortedCaptions(items);
-  return sorted.some((caption, index) => ids.includes(caption.id) && ids.includes(sorted[index + 1]?.id ?? ''));
+  const idSet = new Set(ids);
+  return sorted.some((caption, index) => idSet.has(caption.id) && idSet.has(sorted[index + 1]?.id ?? ''));
 };
 
 export const nextCaptionId = (items: Array<Caption>, id: string) => {
@@ -576,14 +577,16 @@ export const captionShiftRange = (items: Array<Caption>, ids: Array<string>) => 
   return { earliest, latest };
 };
 
-export const shiftCaptions = (items: Array<Caption>, ids: Array<string>, delta: Ticks) =>
-  delta === 0
-    ? items
-    : items.map((caption) => (ids.includes(caption.id) ? { ...caption, start: caption.start + delta } : caption));
+export const shiftCaptions = (items: Array<Caption>, ids: Array<string>, delta: Ticks) => {
+  if (delta === 0) return items;
+  const idSet = new Set(ids);
+  return items.map((caption) => (idSet.has(caption.id) ? { ...caption, start: caption.start + delta } : caption));
+};
 
 export const shiftSelectedCaptions = (project: VideoProject, ids: Array<string>, delta: Ticks): VideoProject => {
   const captions = project.captions;
-  const chosen = captions?.items.filter((caption) => ids.includes(caption.id)).map((caption) => caption.id) ?? [];
+  const idSet = new Set(ids);
+  const chosen = captions?.items.filter((caption) => idSet.has(caption.id)).map((caption) => caption.id) ?? [];
   if (!captions || chosen.length === 0) return project;
   const { earliest, latest } = captionShiftRange(captions.items, chosen);
   const applied = Math.min(latest, Math.max(earliest, delta));

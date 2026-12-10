@@ -178,7 +178,8 @@ export const reframeClips = async (itemIds: Array<string>) => {
     showError('video.toasts.reframeFailed', error, { retry: () => void reframeClips(ids) });
   } finally {
     ids.forEach((id) => jobs.delete(id));
-    setRunning((running) => Object.fromEntries(Object.entries(running).filter(([id]) => !ids.includes(id))));
+    const idSet = new Set(ids);
+    setRunning((running) => Object.fromEntries(Object.entries(running).filter(([id]) => !idSet.has(id))));
   }
 };
 

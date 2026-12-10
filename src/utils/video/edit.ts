@@ -302,14 +302,25 @@ export const mainSlotOf = (project: VideoProject, id: string | null) => {
 export const linkedIds = (project: VideoProject, ids: Array<string>): Array<string> => {
   const links = new Set(ids.map((id) => locateItem(project, id)?.item.link).filter((link) => !!link));
   if (links.size === 0) return ids;
+  const idSet = new Set(ids);
   const partners = allItems(project)
-    .filter((item) => item.link && links.has(item.link) && !ids.includes(item.id))
+    .filter((item) => item.link && links.has(item.link) && !idSet.has(item.id))
     .map((item) => item.id);
   return partners.length === 0 ? ids : [...ids, ...partners];
 };
 
-export const groupLeaders = (project: VideoProject, ids: Array<string>) =>
-  ids.filter((id, index) => !linkedIds(project, ids.slice(0, index)).includes(id));
+export const groupLeaders = (project: VideoProject, ids: Array<string>): Array<string> => {
+  const seen = new Set<string>();
+  const links = new Set<string>();
+  return ids.filter((id) => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const link = locateItem(project, id)?.item.link;
+    if (link && links.has(link)) return false;
+    if (link) links.add(link);
+    return true;
+  });
+};
 
 export const pairedLinks = (project: VideoProject) => {
   const seen = new Set<string>();
@@ -369,7 +380,8 @@ const isFree = (items: Array<TimelineItem>, start: Ticks, end: Ticks, ignore?: s
   items.every((item) => item.id === ignore || itemEnd(item) <= start || item.start >= end);
 
 const trackRoom = ({ item, track }: ItemLocation, moving: Array<string> = [item.id]) => {
-  const others = (track.items as Array<TimelineItem>).filter((other) => !moving.includes(other.id));
+  const movingSet = new Set(moving);
+  const others = (track.items as Array<TimelineItem>).filter((other) => !movingSet.has(other.id));
   return {
     earliest: Math.max(0, ...others.filter((other) => itemEnd(other) <= item.start).map(itemEnd)),
     latest: Math.min(
@@ -747,8 +759,9 @@ export const moveItems = (
   const block = enters ? [dragged] : contiguous && !leaves ? main : [];
   const anchors = mainLinks(project, new Set(leaves ? [id] : []));
   if (enters && dragged.item.link) anchors.add(dragged.item.link);
+  const blockSet = new Set(block);
   const free = members
-    .filter((location) => (leaves || !onMain(location)) && !block.includes(location))
+    .filter((location) => (leaves || !onMain(location)) && !blockSet.has(location))
     .filter((location) => !location.item.link || !anchors.has(location.item.link) || (leaves && location === dragged));
   const moving = [...block, ...free].map((location) => location.item.id);
   const lifted = [...block.filter((location) => !onMain(location)), ...free].map((location) => location.item.id);
@@ -1092,8 +1105,9 @@ export const pasteItems = (
       if (clip.link && placed) shifts.set(clip.link, placed.start - at - main[index].offset);
     });
   }
+  const mainSet = new Set(main);
   usable
-    .filter((entry) => !main.includes(entry))
+    .filter((entry) => !mainSet.has(entry))
     .forEach((entry) => {
       const id = uuidv4();
       ids.push(id);

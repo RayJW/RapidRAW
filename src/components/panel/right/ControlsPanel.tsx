@@ -180,7 +180,7 @@ export default function Controls() {
       const adjustmentsToCopy: any = {};
       for (const key of sectionKeys) {
         if (Object.prototype.hasOwnProperty.call(adjustments, key)) {
-          adjustmentsToCopy[key] = JSON.parse(JSON.stringify(adjustments[key as keyof Adjustments]));
+          adjustmentsToCopy[key] = structuredClone(adjustments[key as keyof Adjustments]);
         }
       }
       setCopiedSectionAdjustments({ section: sectionName, values: adjustmentsToCopy });
@@ -265,9 +265,9 @@ export default function Controls() {
       <AnimatePresence initial={false}>
         {isWaveformVisible && selectedImage && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-            animate={{ height: waveformHeight || 256, opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-            exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+            initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+            animate={{ height: waveformHeight || 256, opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+            exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
             transition={{ duration: isResizingWaveform ? 0 : 0.2, ease: 'easeOut' }}
             className="shrink-0 flex flex-col relative border-b border-surface overflow-hidden"
           >

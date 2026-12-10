@@ -252,16 +252,17 @@ const projectRequests = () => {
 };
 
 const stopStabilizing = (paths: Array<string>) =>
-  editProject((project) =>
-    allTimelines(project)
+  editProject((project) => {
+    const wanted = new Set(paths);
+    return allTimelines(project)
       .flatMap((timeline) => timeline.videoTracks)
       .flatMap((track) => track.items)
       .filter(
         (item): item is ClipItem =>
-          item.type === 'clip' && !!item.stabilize && paths.includes(mediaOf(project, item.media)?.path ?? ''),
+          item.type === 'clip' && !!item.stabilize && wanted.has(mediaOf(project, item.media)?.path ?? ''),
       )
-      .reduce((next, clip) => updateItem<ClipItem>(next, clip.id, { stabilize: null }), project),
-  );
+      .reduce((next, clip) => updateItem<ClipItem>(next, clip.id, { stabilize: null }), project);
+  });
 
 let analysisSync: Promise<void> | null = null;
 let analysisAgain = false;

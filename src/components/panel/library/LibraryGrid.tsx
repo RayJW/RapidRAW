@@ -14,6 +14,54 @@ import { useSettingsStore } from '../../../store/useSettingsStore';
 import { useAspectRatioMap } from '../../../hooks/useAspectRatioMap';
 import { useThumbnailRequestQueue } from '../../../hooks/useThumbnailRequestQueue';
 
+function Column({
+  title,
+  widthKey,
+  nextKey,
+  sortKey,
+  sortCriteria,
+  widths,
+  totalRawWidth,
+  onSortChange,
+  handleResize,
+}: any) {
+  const isSorted = sortCriteria.key === sortKey;
+  const isAsc = sortCriteria.order === SortDirection.Ascending;
+  const actualWidth = `${(widths[widthKey] / totalRawWidth) * 100}%`;
+
+  return (
+    <div
+      style={{ width: actualWidth }}
+      className={`relative flex items-center px-3 h-full select-none ${
+        sortKey ? 'cursor-pointer hover:bg-bg-primary/50 transition-colors' : ''
+      }`}
+      onClick={() => sortKey && onSortChange(sortKey)}
+    >
+      <Text
+        variant={TextVariants.small}
+        weight={TextWeights.semibold}
+        color={isSorted ? TextColors.primary : TextColors.secondary}
+        className="uppercase tracking-wider text-[11px]"
+      >
+        {title}
+      </Text>
+      {isSorted && (
+        <span className={`ml-1 flex items-center ${TEXT_COLOR_KEYS[TextColors.primary]}`}>
+          {isAsc ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        </span>
+      )}
+      {nextKey && (
+        <div
+          className="absolute right-[-3px] top-1.5 bottom-1.5 w-[6px] cursor-col-resize z-10 group flex items-center justify-center"
+          onMouseDown={(e) => handleResize(e, widthKey, nextKey)}
+        >
+          <div className="w-px h-full bg-border-color/40 group-hover:bg-accent transition-colors" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ListHeader({ widths, setWidths, containerRef, sortCriteria, onSortChange }: any) {
   const { t } = useTranslation();
   const exifOverlay = useSettingsStore((s) => s.appSettings?.exifOverlay || ExifOverlay.Off);
@@ -66,65 +114,48 @@ function ListHeader({ widths, setWidths, containerRef, sortCriteria, onSortChang
     document.addEventListener('mouseup', onMouseUp);
   };
 
-  const Column = ({ title, widthKey, nextKey, sortKey }: any) => {
-    const isSorted = sortCriteria.key === sortKey;
-    const isAsc = sortCriteria.order === SortDirection.Ascending;
-    const actualWidth = `${(widths[widthKey] / totalRawWidth) * 100}%`;
-
-    return (
-      <div
-        style={{ width: actualWidth }}
-        className={`relative flex items-center px-3 h-full select-none ${
-          sortKey ? 'cursor-pointer hover:bg-bg-primary/50 transition-colors' : ''
-        }`}
-        onClick={() => sortKey && onSortChange(sortKey)}
-      >
-        <Text
-          variant={TextVariants.small}
-          weight={TextWeights.semibold}
-          color={isSorted ? TextColors.primary : TextColors.secondary}
-          className="uppercase tracking-wider text-[11px]"
-        >
-          {title}
-        </Text>
-        {isSorted && (
-          <span className={`ml-1 flex items-center ${TEXT_COLOR_KEYS[TextColors.primary]}`}>
-            {isAsc ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-          </span>
-        )}
-        {nextKey && (
-          <div
-            className="absolute right-[-3px] top-1.5 bottom-1.5 w-[6px] cursor-col-resize z-10 group flex items-center justify-center"
-            onMouseDown={(e) => handleResize(e, widthKey, nextKey)}
-          >
-            <div className="w-px h-full bg-border-color/40 group-hover:bg-accent transition-colors" />
-          </div>
-        )}
-      </div>
-    );
-  };
+  const columnProps = { sortCriteria, widths, totalRawWidth, onSortChange, handleResize };
 
   return (
     <div className="flex items-center w-full h-9 bg-bg-secondary/80 backdrop-blur-sm border-b border-border-color/50 shrink-0">
-      <Column title="" widthKey="thumbnail" nextKey="name" />
-      <Column title={t('library.grid.columns.name')} widthKey="name" nextKey="date" sortKey="name" />
-      <Column title={t('library.grid.columns.modified')} widthKey="date" nextKey="rating" sortKey="date" />
-      <Column title={t('library.grid.columns.rating')} widthKey="rating" nextKey="color" sortKey="rating" />
+      <Column title="" widthKey="thumbnail" nextKey="name" {...columnProps} />
+      <Column title={t('library.grid.columns.name')} widthKey="name" nextKey="date" sortKey="name" {...columnProps} />
+      <Column
+        title={t('library.grid.columns.modified')}
+        widthKey="date"
+        nextKey="rating"
+        sortKey="date"
+        {...columnProps}
+      />
+      <Column
+        title={t('library.grid.columns.rating')}
+        widthKey="rating"
+        nextKey="color"
+        sortKey="rating"
+        {...columnProps}
+      />
       {showExifCols ? (
         <>
-          <Column title={t('library.grid.columns.label')} widthKey="color" nextKey="shutter" />
+          <Column title={t('library.grid.columns.label')} widthKey="color" nextKey="shutter" {...columnProps} />
           <Column
             title={t('library.grid.columns.shutter')}
             widthKey="shutter"
             nextKey="aperture"
             sortKey="shutter_speed"
+            {...columnProps}
           />
-          <Column title={t('library.grid.columns.aperture')} widthKey="aperture" nextKey="iso" sortKey="aperture" />
-          <Column title={t('library.grid.columns.iso')} widthKey="iso" nextKey="focal" sortKey="iso" />
-          <Column title={t('library.grid.columns.focal')} widthKey="focal" sortKey="focal_length" />
+          <Column
+            title={t('library.grid.columns.aperture')}
+            widthKey="aperture"
+            nextKey="iso"
+            sortKey="aperture"
+            {...columnProps}
+          />
+          <Column title={t('library.grid.columns.iso')} widthKey="iso" nextKey="focal" sortKey="iso" {...columnProps} />
+          <Column title={t('library.grid.columns.focal')} widthKey="focal" sortKey="focal_length" {...columnProps} />
         </>
       ) : (
-        <Column title={t('library.grid.columns.label')} widthKey="color" />
+        <Column title={t('library.grid.columns.label')} widthKey="color" {...columnProps} />
       )}
     </div>
   );

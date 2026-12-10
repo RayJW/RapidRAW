@@ -265,8 +265,9 @@ export const selectedKeyframeMarks = (): Array<MarkedKeyframes> => {
   const { group } = useKeyframeSelection.getState();
   const { project, selection } = getVideo();
   if (!project) return [];
+  const selectionSet = new Set(selection);
   return group.flatMap((keyframe) => {
-    const item = selection.includes(keyframe.itemId) ? locateItem(project, keyframe.itemId)?.item : null;
+    const item = selectionSet.has(keyframe.itemId) ? locateItem(project, keyframe.itemId)?.item : null;
     const mark = item
       ? keyframeMarks(project, item).find((candidate) => isMarkAt(candidate, keyframe.time, project.settings.fps))
       : null;

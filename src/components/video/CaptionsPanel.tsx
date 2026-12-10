@@ -433,6 +433,7 @@ function TranscriptSection({ items, scroller }: { items: Array<Caption>; scrolle
   const { follow, reveal } = useCaptionFollow(scroller, listRef);
   const followed = useRef<string | null>(null);
   const selectedId = [...selection].reverse().find((id) => items.some((caption) => caption.id === id)) ?? null;
+  const selectionSet = new Set(selection);
 
   useEffect(() => {
     if (!activeId) return;
@@ -486,7 +487,7 @@ function TranscriptSection({ items, scroller }: { items: Array<Caption>; scrolle
               key={caption.id}
               caption={caption}
               isActive={caption.id === activeId}
-              isSelected={selection.includes(caption.id)}
+              isSelected={selectionSet.has(caption.id)}
             />
           ))}
         </div>

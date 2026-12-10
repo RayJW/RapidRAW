@@ -33,11 +33,13 @@ type VideoState = ReturnType<typeof getVideo>;
 
 const regionsOf = (state: UIState) => Object.keys(state.activePanels) as Array<PanelRegion>;
 
-const showsAny = (state: UIState, panels: Array<Panel>) =>
-  regionsOf(state).some((region) => {
+const showsAny = (state: UIState, panels: Array<Panel>) => {
+  const panelSet = new Set(panels);
+  return regionsOf(state).some((region) => {
     const panel = getRegionActivePanel(state, region);
-    return !!panel && panels.includes(panel);
+    return !!panel && panelSet.has(panel);
   });
+};
 
 export const showsCrop = (state: UIState) => showsAny(state, [Panel.Crop]);
 

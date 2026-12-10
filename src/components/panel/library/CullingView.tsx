@@ -80,7 +80,8 @@ function arrangeSlots(
     next[index] = added;
   }
 
-  const queue = selection.filter((p) => listOrder.has(p) && !next.includes(p)).sort(byListOrder);
+  const nextSet = new Set(next);
+  const queue = selection.filter((p) => listOrder.has(p) && !nextSet.has(p)).sort(byListOrder);
   const filled = next.map((p) => p ?? queue.shift() ?? null);
   while (filled.length < slotCount && queue.length > 0) filled.push(queue.shift()!);
   return filled.filter((p): p is string => !!p);
@@ -828,9 +829,9 @@ function CullingPreview({
           <AnimatePresence>
             {isLoading && (
               <motion.div
-                initial={{ opacity: 0, width: 0 }}  // react-doctor-disable-line no-layout-property-animation
-                animate={{ opacity: 1, width: 'auto' }}  // react-doctor-disable-line no-layout-property-animation
-                exit={{ opacity: 0, width: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                initial={{ opacity: 0, width: 0 }} // react-doctor-disable-line no-layout-property-animation
+                animate={{ opacity: 1, width: 'auto' }} // react-doctor-disable-line no-layout-property-animation
+                exit={{ opacity: 0, width: 0 }} // react-doctor-disable-line no-layout-property-animation
                 className="flex items-center justify-center overflow-hidden"
               >
                 <Loader2 className="w-4 h-4 animate-spin text-white mr-1" />

@@ -869,6 +869,7 @@ export default function SettingsPanel({
   const customAiTags = Array.from(new Set<string>(appSettings?.customAiTags || []));
   const taggingShortcuts = Array.from(new Set<string>(appSettings?.taggingShortcuts || []));
   const speedEditAdjustments: string[] = appSettings?.speedEditAdjustments ?? DEFAULT_SPEED_EDIT_ADJUSTMENTS;
+  const speedEditAdjustmentSet = new Set(speedEditAdjustments);
 
   useEffect(() => {
     if (appSettings?.aiConnectorAddress !== aiConnectorAddress) {
@@ -1198,9 +1199,9 @@ export default function SettingsPanel({
                         <AnimatePresence initial={false}>
                           {(appSettings?.enableXmpSync ?? true) && (
                             <motion.div
-                              initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-                              animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-                              exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                              initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                              animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.3, ease: 'easeInOut' }}
                               className="overflow-hidden"
                             >
@@ -1625,9 +1626,9 @@ export default function SettingsPanel({
                         <AnimatePresence>
                           {(appSettings?.enableAiTagging ?? false) && (
                             <motion.div
-                              initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-                              animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-                              exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                              initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                              animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.3, ease: 'easeInOut' }}
                               className="overflow-hidden"
                             >
@@ -1947,8 +1948,8 @@ export default function SettingsPanel({
                           {(appSettings?.enableLivePreviews ?? true) && (
                             <motion.div
                               initial={hasInteractedWithLivePreview ? { height: 0, opacity: 0 } : false}
-                              animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-                              exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                              animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.3, ease: 'easeInOut' }}
                             >
                               <div className="pl-4 border-l-2 border-border-color ml-1">
@@ -2483,9 +2484,9 @@ export default function SettingsPanel({
                         <AnimatePresence>
                           {(appSettings?.tonemapperOverrideEnabled ?? false) && (
                             <motion.div
-                              initial={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
-                              animate={{ height: 'auto', opacity: 1 }}  // react-doctor-disable-line no-layout-property-animation
-                              exit={{ height: 0, opacity: 0 }}  // react-doctor-disable-line no-layout-property-animation
+                              initial={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
+                              animate={{ height: 'auto', opacity: 1 }} // react-doctor-disable-line no-layout-property-animation
+                              exit={{ height: 0, opacity: 0 }} // react-doctor-disable-line no-layout-property-animation
                               transition={{ duration: 0.3, ease: 'easeInOut' }}
                             >
                               <div className="pl-4 border-l-2 border-border-color ml-1 space-y-6">
@@ -2641,7 +2642,7 @@ export default function SettingsPanel({
                       >
                         <div className="flex flex-wrap items-center gap-1.5 mb-4 text-xs">
                           <MiniKey code="KeyA" osPlatform={osPlatform} />
-                          {SPEED_EDIT_ADJUSTMENTS.filter(({ id }) => speedEditAdjustments.includes(id)).map(
+                          {SPEED_EDIT_ADJUSTMENTS.filter(({ id }) => speedEditAdjustmentSet.has(id)).map(
                             ({ id, label }, index) => (
                               <Fragment key={id}>
                                 {index > 0 && <ChevronRight size={12} className="text-text-secondary" />}
@@ -2654,7 +2655,7 @@ export default function SettingsPanel({
                         <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                           {SPEED_EDIT_ADJUSTMENTS.map(({ id, label }) => (
                             <Switch
-                              checked={speedEditAdjustments.includes(id)}
+                              checked={speedEditAdjustmentSet.has(id)}
                               id={`speed-edit-${id}`}
                               key={id}
                               label={t(label)}
