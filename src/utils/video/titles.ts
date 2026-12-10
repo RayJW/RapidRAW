@@ -55,8 +55,9 @@ const measuringContext = () => {
   return measureContext!;
 };
 
-const graphemes = (line: string) =>
-  Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(line), (part) => part.segment);
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+const graphemes = (line: string) => Array.from(graphemeSegmenter.segment(line), (part) => part.segment);
 
 interface Piece {
   text: string;

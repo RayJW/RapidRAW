@@ -92,7 +92,7 @@ export default function AspectRatioPicker({
   );
   const [customW, setCustomW] = useState('');
   const [customH, setCustomH] = useState('');
-  const [preferPortrait, setPreferPortrait] = useState(false);
+  const preferPortrait = useRef(false);
   const [isEditingCustom, setIsEditingCustom] = useState(false);
   const [isCustomMode, setIsCustomMode] = useState(false);
   const lastSyncedRatio = useRef<number | null>(null);
@@ -176,7 +176,7 @@ export default function AspectRatioPicker({
 
   useEffect(() => {
     if (aspectRatio && aspectRatio !== 1) {
-      setPreferPortrait(aspectRatio < 1);
+      preferPortrait.current = aspectRatio < 1;
     }
   }, [aspectRatio]);
 
@@ -287,13 +287,13 @@ export default function AspectRatioPicker({
     const targetRatio = preset.value;
     if (selectedPreset === preset && targetRatio && targetRatio !== 1) {
       const newRatio = 1 / (aspectRatio ? aspectRatio : 1);
-      setPreferPortrait(newRatio < 1);
+      preferPortrait.current = newRatio < 1;
       onChange(newRatio);
       return;
     }
 
     let newAspectRatio = targetRatio;
-    if (targetRatio && targetRatio !== 1 && preferPortrait) {
+    if (targetRatio && targetRatio !== 1 && preferPortrait.current) {
       newAspectRatio = targetRatio > 1 ? 1 / targetRatio : targetRatio;
     }
 
@@ -303,7 +303,7 @@ export default function AspectRatioPicker({
   const handleOrientationToggle = useCallback(() => {
     if (aspectRatio && aspectRatio !== 1) {
       const newRatio = 1 / aspectRatio;
-      setPreferPortrait(newRatio < 1);
+      preferPortrait.current = newRatio < 1;
       onChange(newRatio);
     }
   }, [aspectRatio, onChange]);
@@ -356,7 +356,7 @@ export default function AspectRatioPicker({
               <Text color={isPresetActive(preset) ? TextColors.button : TextColors.secondary}>{preset.name}</Text>
               {savedIndex >= 0 && (
                 <button
-                  className="absolute -top-1 -right-1 z-10 p-0.5 rounded-full bg-card-active text-text-secondary opacity-0 group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-500 transition-all"
+                  className="absolute -top-1 -right-1 z-10 p-0.5 rounded-full bg-card-active text-text-secondary opacity-0 group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-500 transition-[opacity,background-color,color]"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRemoveSavedRatio(savedIndex);
@@ -378,7 +378,7 @@ export default function AspectRatioPicker({
           )}
           onClick={() => {
             let newAspectRatio = BASE_RATIO;
-            if (preferPortrait || (originalRatio && originalRatio < 1)) {
+            if (preferPortrait.current || (originalRatio && originalRatio < 1)) {
               newAspectRatio = 1 / BASE_RATIO;
             }
             setIsCustomMode(true);

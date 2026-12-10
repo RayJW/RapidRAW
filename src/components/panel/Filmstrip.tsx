@@ -216,7 +216,6 @@ const FilmstripThumbnail = memo(
                 style={{
                   opacity: layer.opacity,
                   transition: 'opacity 150ms ease-in-out',
-                  willChange: 'opacity',
                 }}
                 onTransitionEnd={() => handleTransitionEnd(layer.id)}
               >

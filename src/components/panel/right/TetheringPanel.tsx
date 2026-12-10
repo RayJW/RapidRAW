@@ -624,7 +624,7 @@ export default function TetheringPanel({ onLibraryRefresh, onImageSelect }: Teth
           <Text variant={TextVariants.heading} className="mb-2">
             {t('tethering.status')}
           </Text>
-          <div className="bg-surface border border-surface rounded-xl p-3.5 flex flex-col gap-3 cursor-default relative transition-all">
+          <div className="bg-surface border border-surface rounded-xl p-3.5 flex flex-col gap-3 cursor-default relative transition-colors">
             <div className="flex justify-between items-center gap-4 relative z-10">
               <Text weight={TextWeights.semibold} color={TextColors.primary} className="truncate drop-shadow-sm">
                 {isConnected ? t('tethering.cameraConnected') : t('tethering.selectCamera')}

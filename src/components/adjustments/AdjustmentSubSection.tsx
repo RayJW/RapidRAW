@@ -55,7 +55,7 @@ export default function AdjustmentSubSection({ actions, children, id, order, tit
           size={16}
         />
       </div>
-      <div ref={wrapperRef} className="overflow-hidden transition-all duration-300 ease-in-out">
+      <div ref={wrapperRef} className="overflow-hidden transition-[height] duration-300 ease-in-out">
         <div
           className={clsx('pt-2 transition-opacity duration-300', visibility?.isDimmed && HIDDEN_CONTENT_CLASS)}
           ref={contentRef}

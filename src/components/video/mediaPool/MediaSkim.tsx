@@ -1,5 +1,6 @@
 import {
   memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -220,20 +221,11 @@ function MediaSkim({
 }) {
   const media = useProjectMedia(path);
   const total = useVideoStore((state) => secondsToTicks(state.media[path]?.duration ?? 0));
-  const range = mediaRangeWithin(media?.range, total);
-  const percent = (time: Ticks) => `${Math.min(100, Math.max(0, (time / total) * 100))}%`;
-
-  return (
-    <SkimPreview
-      path={path}
-      kind={kind}
-      fit={fit}
-      dwell={media ? 0 : OUTSIDE_DWELL_MS}
-      revision={kind === 'video' ? thumbnail : undefined}
-      graded={kind === 'video'}
-      onSkim={skimTo}
-      onEnd={endSkim}
-      overlay={(active) =>
+  const range = useMemo(() => mediaRangeWithin(media?.range, total), [media?.range, total]);
+  const overlay = useCallback(
+    (active: boolean) => {
+      const percent = (time: Ticks) => `${Math.min(100, Math.max(0, (time / total) * 100))}%`;
+      return (
         range && (
           <>
             {active && (
@@ -248,7 +240,22 @@ function MediaSkim({
             />
           </>
         )
-      }
+      );
+    },
+    [range, total],
+  );
+
+  return (
+    <SkimPreview
+      path={path}
+      kind={kind}
+      fit={fit}
+      dwell={media ? 0 : OUTSIDE_DWELL_MS}
+      revision={kind === 'video' ? thumbnail : undefined}
+      graded={kind === 'video'}
+      onSkim={skimTo}
+      onEnd={endSkim}
+      overlay={overlay}
     />
   );
 }

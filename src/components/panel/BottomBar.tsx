@@ -33,6 +33,9 @@ import {
 import { useContextMenu } from '../../context/ContextMenuContext';
 import { flagMenu, ratingMenu } from '../../utils/metadataMenus';
 
+const EMPTY_IMAGE_LIST: Array<ImageFile> = [];
+const EMPTY_SELECTED_PATHS: Array<string> = [];
+
 interface BottomBarProps {
   filmstripHeight?: number;
   imageList?: Array<ImageFile>;
@@ -264,7 +267,7 @@ const PanelToggleButton = ({ onClick, Icon, tooltip, disabled = false, shortcut 
 
 export default function BottomBar({
   filmstripHeight,
-  imageList = [],
+  imageList = EMPTY_IMAGE_LIST,
   imageRatings,
   isCopied,
   isCopyDisabled,
@@ -276,7 +279,7 @@ export default function BottomBar({
   isRatingDisabled = false,
   flag = null,
   isResizing,
-  multiSelectedPaths = [],
+  multiSelectedPaths = EMPTY_SELECTED_PATHS,
   onClearSelection,
   onContextMenu,
   onEmptyAreaContextMenu,

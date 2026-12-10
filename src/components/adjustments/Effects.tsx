@@ -939,7 +939,7 @@ function EffectsPanel({
                                 />
                                 {hoveredLightId === light.id && (
                                   <button
-                                    className="absolute -top-1 -right-1 z-10 p-0.5 rounded-full bg-card-active text-text-secondary hover:bg-red-500/20 hover:text-red-500 transition-all"
+                                    className="absolute -top-1 -right-1 z-10 p-0.5 rounded-full bg-card-active text-text-secondary hover:bg-red-500/20 hover:text-red-500 transition-colors"
                                     onClick={(e: React.MouseEvent) => {
                                       e.stopPropagation();
                                       handleRemoveLight(light.id);

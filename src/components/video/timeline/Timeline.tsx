@@ -486,7 +486,7 @@ function PlayheadHead({ pps }: { pps: number }) {
   );
   usePlayheadMotion(place);
   return (
-    <div ref={ref} className="absolute top-0 bottom-0 left-0 z-10 pointer-events-none will-change-transform">
+    <div ref={ref} className="absolute top-0 bottom-0 left-0 z-10 pointer-events-none">
       <div
         className="absolute bottom-0 w-3 h-3.5 -translate-x-1/2 bg-text-primary"
         style={{ clipPath: 'polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%)' }}
@@ -533,12 +533,12 @@ function PlayheadLine({
     <>
       <div
         ref={gripRef}
-        className="absolute top-0 bottom-0 left-0 z-[15] w-[9px] -ml-[4.5px] cursor-ew-resize will-change-transform"
+        className="absolute top-0 bottom-0 left-0 z-[15] w-[9px] -ml-[4.5px] cursor-ew-resize"
         onPointerDown={onPointerDown}
       />
       <div
         ref={lineRef}
-        className="absolute top-0 bottom-0 left-0 z-30 w-px -ml-[0.5px] bg-text-primary pointer-events-none will-change-transform shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-bg-primary)_65%,transparent),0_0_4px_color-mix(in_srgb,var(--color-bg-primary)_50%,transparent)]"
+        className="absolute top-0 bottom-0 left-0 z-30 w-px -ml-[0.5px] bg-text-primary pointer-events-none shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-bg-primary)_65%,transparent),0_0_4px_color-mix(in_srgb,var(--color-bg-primary)_50%,transparent)]"
       />
     </>
   );

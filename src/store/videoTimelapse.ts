@@ -197,8 +197,9 @@ const watchUsage = () => {
     const next = usedTimelapses(project);
     if (project && project.id === previous?.id) {
       const jobs = useVideoJobs.getState().jobs.filter((job) => job.kind === JOB_KIND && isActiveJob(job));
+      const jobsByKey = new Map(jobs.map((job) => [job.key, job]));
       for (const path of used) {
-        const job = jobs.find((entry) => entry.key === fileStem(path));
+        const job = jobsByKey.get(fileStem(path));
         if (next.has(path) || !job) continue;
         unused.add(path);
         void cancelVideoJob(job.id);
@@ -244,14 +245,15 @@ export const prepareTimelapses = async (project: VideoProject): Promise<VideoPro
 const capturedAt = (exif: Record<string, string> | undefined) =>
   exif?.DateTimeOriginal ? `${exif.DateTimeOriginal}.${(exif.SubSecTimeOriginal ?? '').padEnd(6, '0')}` : '';
 
+const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
 const sortFrames = async (frames: Array<string>) => {
   const exif = await invoke<Record<string, Record<string, string>>>(Invokes.ReadExifForPaths, { paths: frames }).catch(
     () => ({}) as Record<string, Record<string, string>>,
   );
   const dated = frames.every((path) => capturedAt(exif[path]));
-  const names = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   return [...frames].sort(
-    (a, b) => (dated ? capturedAt(exif[a]).localeCompare(capturedAt(exif[b])) : 0) || names.compare(a, b),
+    (a, b) => (dated ? capturedAt(exif[a]).localeCompare(capturedAt(exif[b])) : 0) || nameCollator.compare(a, b),
   );
 };
 

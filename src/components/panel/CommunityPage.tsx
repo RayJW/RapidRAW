@@ -150,12 +150,14 @@ const CommunityPage = ({ onBackToLibrary, imageList, currentFolderPath }: Commun
     }
 
     let isActive = true;
+    const createdUrls = new Set<string>();
     const onPreview = new Channel<ArrayBuffer>();
     onPreview.onmessage = (packet) => {
       if (!isActive) return;
       const nameLength = new DataView(packet).getUint32(0, true);
       const presetName = new TextDecoder().decode(new Uint8Array(packet, 4, nameLength));
       const url = URL.createObjectURL(new Blob([new Uint8Array(packet, 4 + nameLength)], { type: 'image/jpeg' }));
+      createdUrls.add(url);
       setPreviews((prev) => {
         const oldUrl = prev[presetName];
         if (oldUrl?.startsWith('blob:')) URL.revokeObjectURL(oldUrl);
@@ -179,6 +181,7 @@ const CommunityPage = ({ onBackToLibrary, imageList, currentFolderPath }: Commun
 
     return () => {
       isActive = false;
+      createdUrls.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
     };
   }, [presets, previewImagePaths]);
 

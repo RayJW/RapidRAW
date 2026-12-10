@@ -231,26 +231,45 @@ const WaveformCanvas = ({ mode, isVectorscope }: { mode: DisplayMode; isVectorsc
   );
 };
 
+interface FakeParticle {
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  life: number;
+  maxLife: number;
+  r: number;
+  g: number;
+  b: number;
+  active: boolean;
+}
+
+const MAX_PARTICLES = 10000;
+
+const createParticles = (): FakeParticle[] =>
+  Array.from({ length: MAX_PARTICLES }, () => ({
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    life: 0,
+    maxLife: 1,
+    r: 255,
+    g: 255,
+    b: 255,
+    active: false,
+  }));
+
 const FakeWaveformLoader = ({ mode }: { mode: string }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lastTimeRef = useRef<number>(0);
   const spawnAccumulatorRef = useRef<number>(0);
 
-  const MAX_PARTICLES = 10000;
-  const particles = useRef(
-    Array.from({ length: MAX_PARTICLES }, () => ({
-      x: 0,
-      y: 0,
-      targetX: 0,
-      targetY: 0,
-      life: 0,
-      maxLife: 1,
-      r: 255,
-      g: 255,
-      b: 255,
-      active: false,
-    })),
-  ).current;
+  const particlesRef = useRef<FakeParticle[] | null>(null);
+  if (particlesRef.current === null) {
+    particlesRef.current = createParticles();
+  }
+  const particles = particlesRef.current;
 
   useEffect(() => {
     const canvas = canvasRef.current;

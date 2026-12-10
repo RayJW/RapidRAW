@@ -1,4 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, FC } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  FC,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
@@ -464,18 +474,32 @@ export function ContextMenuProvider({ children }: ContextMenuProviderProps) {
     };
   }, [menuState.isVisible, hideContextMenu]);
 
-  const value: any = {
-    activeSubmenu,
-    cancelCloseSubmenu,
-    closeSubmenu,
-    hideContextMenu,
-    menuId,
-    menuRef,
-    menuState,
-    openSubmenu,
-    showContextMenu,
-    showMenuAt,
-  };
+  const value: any = useMemo(
+    () => ({
+      activeSubmenu,
+      cancelCloseSubmenu,
+      closeSubmenu,
+      hideContextMenu,
+      menuId,
+      menuRef,
+      menuState,
+      openSubmenu,
+      showContextMenu,
+      showMenuAt,
+    }),
+    [
+      activeSubmenu,
+      cancelCloseSubmenu,
+      closeSubmenu,
+      hideContextMenu,
+      menuId,
+      menuRef,
+      menuState,
+      openSubmenu,
+      showContextMenu,
+      showMenuAt,
+    ],
+  );
 
   return (
     <ContextMenuContext.Provider value={value}>

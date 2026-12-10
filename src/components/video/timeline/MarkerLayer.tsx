@@ -108,7 +108,7 @@ function RulerRange({ range: base, fps, pps, timeAt }: Omit<RulerProps, 'markers
       onPointerDown={(event) => begin(event, edge)}
       data-tooltip={t(edge === 'start' ? 'video.timeline.dragIn' : 'video.timeline.dragOut')}
     >
-      <div className="w-0.5 h-full bg-accent group-hover/edge:w-1 transition-all" />
+      <div className="w-0.5 h-full bg-accent group-hover/edge:w-1 transition-[width]" />
     </div>
   );
 

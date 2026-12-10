@@ -206,7 +206,7 @@ function MediaTile({
         {!isMissing && (
           <button
             type="button"
-            className="absolute bottom-1.5 right-1.5 z-20 h-6 w-6 rounded-full flex items-center justify-center bg-accent text-button-text shadow-md opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 focus-visible:opacity-100 transition-all"
+            className="absolute bottom-1.5 right-1.5 z-20 h-6 w-6 rounded-full flex items-center justify-center bg-accent text-button-text shadow-md opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 focus-visible:opacity-100 transition-[opacity,transform]"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation();

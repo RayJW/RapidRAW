@@ -79,7 +79,7 @@ export default function CropPanel() {
   const { setAdjustments, handleRotate, handleAutoStraighten } = useEditorActions();
   const shortcut = useShortcuts();
 
-  const [isRotationActive, setIsRotationActive] = useState(false);
+  const isRotationActive = useRef(false);
   const [resetCount, setResetCount] = useState(0);
   const [makers, setMakers] = useState<string[]>([]);
   const [lenses, setLenses] = useState<string[]>([]);
@@ -301,7 +301,7 @@ export default function CropPanel() {
 
   const handleFineRotationChange = (e: { target: { value: number | string } }) => {
     const newFineRotation = parseFloat(String(e.target.value));
-    if (isRotationActive) {
+    if (isRotationActive.current) {
       updateLocalRotation(newFineRotation);
     } else {
       setAdjustments((prev: Adjustments) => ({ ...prev, rotation: newFineRotation }));
@@ -328,10 +328,10 @@ export default function CropPanel() {
   const handleDragStateChange = useCallback(
     (isDragging: boolean) => {
       if (isDragging) {
-        setIsRotationActive(true);
+        isRotationActive.current = true;
         setEditor({ isRotationActive: true });
       } else {
-        setIsRotationActive(false);
+        isRotationActive.current = false;
         setEditor({ isRotationActive: false });
         if (localRotationRef.current !== null) {
           const finalRot = localRotationRef.current;
